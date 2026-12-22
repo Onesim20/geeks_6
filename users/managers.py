@@ -1,4 +1,7 @@
 from django.contrib.auth.models import BaseUserManager
+from django.core.exceptions import ValidationError
+
+from users.validators import validate_phone_number
 
 
 class CustomUserManager(BaseUserManager):
@@ -6,6 +9,12 @@ class CustomUserManager(BaseUserManager):
         if not email:
             raise ValueError("The given email must be set")
         email = self.normalize_email(email)
+
+        # Номер необязателен, но если он указан, он должен начинаться с 996
+        phone_number = extra_fields.get("phone_number")
+        if phone_number:
+            validate_phone_number(phone_number)
+
         user = self.model(email=email, **extra_fields)
         user.set_password(password)
         user.save()
@@ -15,4 +24,9 @@ class CustomUserManager(BaseUserManager):
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("is_active", True)
+
+        # Для суперпользователя номер обязателен
+        if not extra_fields.get("phone_number"):
+            raise ValidationError("Для суперпользователя номер телефона обязателен.")
+
         return self.create_user(email, password, **extra_fields)

@@ -1,23 +1,34 @@
+from django.core.exceptions import ValidationError
 from django.db import models
-from django.contrib.auth.models import (
-    User,
-    AbstractUser,
-    AbstractBaseUser,
-    PermissionsMixin,
-)
+from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from users.managers import CustomUserManager
+from users.validators import validate_phone_number
 
 
 class CustomUser(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField(unique=True)
     married = models.BooleanField(default=True)
+    phone_number = models.CharField(
+        max_length=12,
+        null=True,
+        blank=True,
+        validators=[validate_phone_number],
+        help_text="Формат: 996XXXXXXXXX. Обязателен только для суперпользователя.",
+    )
     is_active = models.BooleanField(default=False)
     is_staff = models.BooleanField(default=True)
 
     objects = CustomUserManager()
 
-    REQUIRED_FIELDS = ["married"]
+    REQUIRED_FIELDS = ["married", "phone_number"]
     USERNAME_FIELD = 'email'
+
+    def clean(self):
+        super().clean()
+        if self.is_superuser and not self.phone_number:
+            raise ValidationError(
+                {"phone_number": "Для суперпользователя номер телефона обязателен."}
+            )
 
     def __str__(self) -> str:
         return self.email or ""

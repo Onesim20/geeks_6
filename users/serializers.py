@@ -1,7 +1,7 @@
 from rest_framework import serializers
-from django.contrib.auth.models import User
 from rest_framework.exceptions import ValidationError
 from .models import ConfirmationCode, CustomUser
+from .validators import validate_phone_number
 
 
 class UserBaseSerializer(serializers.Serializer):
@@ -14,12 +14,18 @@ class AuthValidateSerializer(UserBaseSerializer):
 
 
 class RegisterValidateSerializer(UserBaseSerializer):
+    phone_number = serializers.CharField(
+        required=False,
+        allow_null=True,
+        allow_blank=True,
+        validators=[validate_phone_number],
+        help_text='Формат: 996XXXXXXXXX (необязательно)',
+    )
+
     def validate_email(self, email):
-        try:
-            User.objects.get(email=email)
-        except:
-            return email
-        raise ValidationError('User уже существует!')
+        if CustomUser.objects.filter(email__iexact=email).exists():
+            raise ValidationError('User уже существует!')
+        return email
 
 
 class ConfirmationSerializer(serializers.Serializer):
