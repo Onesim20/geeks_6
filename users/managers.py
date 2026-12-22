@@ -10,7 +10,7 @@ class CustomUserManager(BaseUserManager):
             raise ValueError("The given email must be set")
         email = self.normalize_email(email)
 
-        # Номер необязателен, но если он указан, он должен начинаться с 996
+        
         phone_number = extra_fields.get("phone_number")
         if phone_number:
             validate_phone_number(phone_number)
@@ -25,7 +25,7 @@ class CustomUserManager(BaseUserManager):
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("is_active", True)
 
-        # Для суперпользователя номер обязателен
+       
         if not extra_fields.get("phone_number"):
             raise ValidationError("Для суперпользователя номер телефона обязателен.")
 

@@ -2,7 +2,7 @@ import re
 
 from django.core.exceptions import ValidationError
 
-# 996 + ещё 9 цифр = 12 цифр без плюса, пробелов и дефисов
+
 PHONE_PATTERN = re.compile(r"996[0-9]{9}")
 
 

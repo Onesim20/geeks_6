@@ -52,7 +52,6 @@ class RegistrationAPIView(CreateAPIView):
         password = serializer.validated_data['password']
         phone_number = serializer.validated_data.get('phone_number') or None
 
-        # Use transaction to ensure data consistency
         with transaction.atomic():
             user = CustomUser.objects.create_user(
                 email=email,
@@ -61,7 +60,6 @@ class RegistrationAPIView(CreateAPIView):
                 is_active=False
             )
 
-            # Create a random 6-digit code
             code = ''.join(random.choices(string.digits, k=6))
 
             confirmation_code = ConfirmationCode.objects.create(
