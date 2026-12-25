@@ -16,7 +16,7 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
         help_text="Формат: 996XXXXXXXXX. Обязателен только для суперпользователя.",
     )
     is_active = models.BooleanField(default=False)
-    is_staff = models.BooleanField(default=True)
+    is_staff = models.BooleanField(default=False)
 
     objects = CustomUserManager()
 
