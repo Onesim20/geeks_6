@@ -7,6 +7,7 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.views import APIView
 from common.permissions import IsAuth, IsAnon, CanEditIn15Minutes, IsModerator
+from common.validators import validate_age_from_token
 
 from .models import Category, Product, Review
 from .serializers import (
@@ -69,9 +70,12 @@ class ProductListCreateAPIView(ListCreateAPIView):
     queryset = Product.objects.select_related('category').all()
     serializer_class = ProductSerializer
     pagination_class = CustomPagination
-    permission_classes = [IsAuth | IsAnon]
+    permission_classes = [IsAuth | IsAnon | IsModerator]
 
     def post(self, request, *args, **kwargs):
+        # ДЗ 3: создавать продукт можно только с 18 лет (дата берётся из токена)
+        validate_age_from_token(request.auth)
+
         serializer = ProductValidateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -86,7 +90,8 @@ class ProductListCreateAPIView(ListCreateAPIView):
             title=title,
             description=description,
             price=price,
-            category=category
+            category=category,
+            owner=request.user
         )
 
         return Response(data=ProductSerializer(product).data,
@@ -97,7 +102,7 @@ class ProductDetailAPIView(RetrieveUpdateDestroyAPIView):
     queryset = Product.objects.select_related('category').all()
     serializer_class = ProductSerializer
     lookup_field = 'id'
-    permission_classes = [IsAnon | (IsAuth & CanEditIn15Minutes)]
+    permission_classes = [IsAnon | (IsAuth & CanEditIn15Minutes) | IsModerator]
 
     def put(self, request, *args, **kwargs):
         product = self.get_object()
@@ -159,36 +164,3 @@ class ProductWithReviewsAPIView(APIView):
 
         serializer = ProductWithReviewsSerializer(result_page, many=True)
         return paginator.get_paginated_response(serializer.data)
-
-
-
-permission_classes = [IsAuth | IsAnon | IsModerator]
-
-permission_classes = [IsAnon | (IsAuth & CanEditIn15Minutes) | IsModerator]
-
-class ProductListCreateAPIView(ListCreateAPIView):
-    queryset = Product.objects.select_related('category').all()
-    serializer_class = ProductSerializer
-    pagination_class = CustomPagination
-    permission_classes = [IsAuth | IsAnon | IsModerator]
-
-    def post(self, request, *args, **kwargs):
-        serializer = ProductValidateSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-
-        # Get validated data
-        title = serializer.validated_data.get('title')
-        description = serializer.validated_data.get('description')
-        price = serializer.validated_data.get('price')
-        category = serializer.validated_data.get('category')
-
-        product = Product.objects.create(
-            title=title,
-            description=description,
-            price=price,
-            category=category,
-            owner=request.user  # должно быть именно здесь, внутри скобок
-        )
-
-        return Response(data=ProductSerializer(product).data,
-                        status=status.HTTP_201_CREATED)

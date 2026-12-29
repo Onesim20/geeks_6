@@ -9,16 +9,16 @@ from django.contrib.auth.admin import UserAdmin
 class CustomUserAdmin(UserAdmin):
     form = CustomUserChangeForm
     add_form = CustomUserCreationForm
-    list_display = ["id", "email", "phone_number", "is_active"]
+    list_display = ["id", "email", "phone_number", "birthdate", "is_active"]
     ordering = ("email",)
     fieldsets = (
         ("General", {"fields": ("email", "password")}),
-        ("Personal info", {"fields": ("phone_number", "is_active", "married", "is_staff", "is_superuser")}),
+        ("Personal info", {"fields": ("phone_number", "birthdate", "is_active", "married", "is_staff", "is_superuser")}),
     )
     add_fieldsets = (
         (None, {
             "classes": ("wide",),
-            "fields": ("email", "phone_number", "password1", "password2", "is_staff", "is_superuser"),
+            "fields": ("email", "phone_number", "birthdate", "password1", "password2", "is_staff", "is_superuser"),
         }),
     )
     readonly_fields = ["married"]

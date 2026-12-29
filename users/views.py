@@ -5,15 +5,21 @@ from rest_framework import status
 from django.contrib.auth import authenticate
 from rest_framework.authtoken.models import Token
 from rest_framework.generics import CreateAPIView
+from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .serializers import (
     RegisterValidateSerializer,
     AuthValidateSerializer,
-    ConfirmationSerializer
+    ConfirmationSerializer,
+    CustomTokenObtainPairSerializer
 )
 from .models import ConfirmationCode, CustomUser
 import random
 import string
+
+
+class CustomTokenObtainPairView(TokenObtainPairView):
+    serializer_class = CustomTokenObtainPairSerializer
 
 
 class AuthorizationAPIView(CreateAPIView):
@@ -52,11 +58,14 @@ class RegistrationAPIView(CreateAPIView):
         password = serializer.validated_data['password']
         phone_number = serializer.validated_data.get('phone_number') or None
 
+        birthdate = serializer.validated_data.get('birthdate')
+
         with transaction.atomic():
             user = CustomUser.objects.create_user(
                 email=email,
                 password=password,
                 phone_number=phone_number,
+                birthdate=birthdate,
                 is_active=False
             )
 

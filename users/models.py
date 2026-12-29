@@ -15,6 +15,7 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
         validators=[validate_phone_number],
         help_text="Формат: 996XXXXXXXXX. Обязателен только для суперпользователя.",
     )
+    birthdate = models.DateField(null=True, blank=True)
     is_active = models.BooleanField(default=False)
     is_staff = models.BooleanField(default=False)
 

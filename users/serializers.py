@@ -1,7 +1,18 @@
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from .models import ConfirmationCode, CustomUser
 from .validators import validate_phone_number
+
+
+class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+    @classmethod
+    def get_token(cls, user):
+        token = super().get_token(user)
+        token["email"] = user.email
+        token["is_staff"] = user.is_staff
+        token["birthdate"] = user.birthdate.isoformat() if user.birthdate else None
+        return token
 
 
 class UserBaseSerializer(serializers.Serializer):
@@ -20,6 +31,12 @@ class RegisterValidateSerializer(UserBaseSerializer):
         allow_blank=True,
         validators=[validate_phone_number],
         help_text='Формат: 996XXXXXXXXX (необязательно)',
+    )
+
+    birthdate = serializers.DateField(
+        required=False,
+        allow_null=True,
+        help_text='Формат: ГГГГ-ММ-ДД (необязательно)',
     )
 
     def validate_email(self, email):
