@@ -5,6 +5,10 @@ from .models import ConfirmationCode, CustomUser
 from .validators import validate_phone_number
 
 
+class OauthCodeSerializer(serializers.Serializer):
+    code = serializers.CharField()
+
+
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     @classmethod
     def get_token(cls, user):

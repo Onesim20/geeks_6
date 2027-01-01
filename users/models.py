@@ -19,6 +19,15 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     is_active = models.BooleanField(default=False)
     is_staff = models.BooleanField(default=False)
 
+    # ДЗ 4: данные из Google и источник регистрации
+    first_name = models.CharField(max_length=150, blank=True)
+    last_name = models.CharField(max_length=150, blank=True)
+    registration_source = models.CharField(
+        max_length=20,
+        choices=[("local", "Local"), ("google", "Google"), ("facebook", "Facebook")],
+        default="local",
+    )
+
     objects = CustomUserManager()
 
     REQUIRED_FIELDS = ["married", "phone_number"]

@@ -3,6 +3,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from django.contrib.auth import authenticate
+from django.contrib.auth.models import update_last_login
 from rest_framework.authtoken.models import Token
 from rest_framework.generics import CreateAPIView
 from rest_framework_simplejwt.views import TokenObtainPairView
@@ -39,6 +40,7 @@ class AuthorizationAPIView(CreateAPIView):
                 )
 
             token, _ = Token.objects.get_or_create(user=user)
+            update_last_login(None, user)
             return Response(data={'key': token.key})
 
         return Response(
